@@ -1,0 +1,39 @@
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import IsolationForest
+from sklearn.neighbors import LocalOutlier Factor
+import matplotlib.pyplot as plt
+
+# 1. 가상의 세관 데이터 생성 (무게 vs 가격)
+# 정상 화물: 무게와 가격이 비례함 (예: 1kg당 10달러 선)
+np.random.seed(42)
+normal_cargo = np.random.randn(100, 2) * 2 + [20, 200] 
+
+# 이상치 화물: 무게는 가벼운데 가격이 폭등함 (밀수 의심)
+outlier_cargo = np.random.uniform(low=15, high=25, size=(5, 2)) + [0, 500]
+
+# 데이터 합치기
+X = np.r_[normal_cargo, outlier_cargo]
+
+# 2. Isolation Forest 실행 (가위질 게임)
+clf_if = IsolationForest(contamination=0.05, random_state=42)
+pred_if = clf_if.fit_predict(X) # 1은 정상, -1은 이상치
+
+# 3. LOF 실행 (동네 분위기 파악)
+clf_lof = LocalOutlierFactor(n_neighbors=20, contamination=0.05)
+pred_lof = clf_lof.fit_predict(X)
+
+# 4. 결과 시각화
+plt.figure(figsize=(12, 5))
+
+plt.subplot(1, 2, 1)
+plt.scatter(X[:, 0], X[:, 1], c=pred_if, cmap='Paired')
+plt.title("Isolation Forest (가위질 결과)")
+plt.xlabel("Weight"); plt.ylabel("Price")
+
+plt.subplot(1, 2, 2)
+plt.scatter(X[:, 0], X[:, 1], c=pred_lof, cmap='Paired')
+plt.title("LOF (동네 분위기 결과)")
+plt.xlabel("Weight"); plt.ylabel("Price")
+
+plt.show()
